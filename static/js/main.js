@@ -26,3 +26,21 @@ if (videoModal) {
         if (event.target === videoModal) closeVideo();
     });
 }
+
+// Registration form: stop the submit if the two passwords differ
+const registerForm = document.getElementById("register-form");
+
+if (registerForm) {
+    const passwordInput = document.getElementById("password");
+    const confirmInput = document.getElementById("confirm_password");
+    const registerError = document.getElementById("register-error");
+
+    registerForm.addEventListener("submit", function (event) {
+        if (passwordInput.value === confirmInput.value) return;
+
+        event.preventDefault();
+        registerError.textContent = "Passwords do not match.";
+        registerError.hidden = false;
+        passwordInput.focus();
+    });
+}
