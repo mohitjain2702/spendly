@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import date
 
 from flask import (
     Flask, flash, redirect, render_template, request, session, url_for
@@ -18,6 +19,46 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Helpers                                                             #
+# ------------------------------------------------------------------ #
+
+def whole_percentages(amounts):
+    """Return whole-number percentages of the total that add up to 100.
+
+    Rounds down, then gives the leftover points to the largest remainders.
+    """
+    total = sum(amounts)
+    exact = [amount * 100 / total for amount in amounts]
+    percentages = [int(value) for value in exact]
+    by_remainder = sorted(
+        range(len(exact)),
+        key=lambda i: exact[i] - percentages[i],
+        reverse=True,
+    )
+    for i in by_remainder[:100 - sum(percentages)]:
+        percentages[i] += 1
+    return percentages
+
+
+def summarise_categories(transactions):
+    """Return each category's total and percentage, largest first."""
+    totals = {}
+    for tx in transactions:
+        totals[tx["category"]] = totals.get(tx["category"], 0) + tx["amount"]
+    ranked = sorted(totals.items(), key=lambda item: item[1], reverse=True)
+    percentages = whole_percentages([amount for _, amount in ranked])
+    return [
+        {"name": name, "amount": amount, "percent": percent}
+        for (name, amount), percent in zip(ranked, percentages)
+    ]
+
+
+def format_date(iso_date):
+    """Format 'YYYY-MM-DD' as '24 Nov 2026'."""
+    return date.fromisoformat(iso_date).strftime("%d %b %Y")
 
 
 # ------------------------------------------------------------------ #
@@ -85,7 +126,7 @@ def login():
     session.clear()
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
@@ -94,6 +135,51 @@ def logout():
     session.clear()
     flash("You have been signed out.", "success")
     return redirect(url_for("login"))
+
+
+@app.route("/profile")
+def profile():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    # Hardcoded for now; Step 5 replaces user and transactions with queries.
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "member_since": "2026-11-01",
+    }
+    transactions = [
+        {"date": "2026-11-24", "description": "Lunch with friends",
+         "category": "Food", "amount": 380.00},
+        {"date": "2026-11-19", "description": "Gift wrapping and cards",
+         "category": "Other", "amount": 300.00},
+        {"date": "2026-11-15", "description": "New shoes",
+         "category": "Shopping", "amount": 2500.00},
+        {"date": "2026-11-12", "description": "Movie and dinner",
+         "category": "Entertainment", "amount": 750.00},
+        {"date": "2026-11-08", "description": "Pharmacy",
+         "category": "Health", "amount": 600.00},
+        {"date": "2026-11-05", "description": "Electricity bill",
+         "category": "Bills", "amount": 1800.00},
+        {"date": "2026-11-03", "description": "Metro card recharge",
+         "category": "Transport", "amount": 120.00},
+        {"date": "2026-11-01", "description": "Groceries",
+         "category": "Food", "amount": 450.00},
+    ]
+    categories = summarise_categories(transactions)
+    stats = {
+        "total": sum(tx["amount"] for tx in transactions),
+        "count": len(transactions),
+        "top_category": categories[0]["name"],
+    }
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+        format_date=format_date,
+    )
 
 
 @app.route("/terms")
@@ -109,11 +195,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():

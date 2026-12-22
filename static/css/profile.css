@@ -1,0 +1,190 @@
+/* Profile page only. Cards and section headings come from style.css. */
+
+/* minmax(0, ...) lets grid columns shrink below the table's min-width, so
+   the table scrolls inside its wrapper instead of widening the page. */
+.profile {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 48px 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.profile-user,
+.profile-stat,
+.profile-card { padding: 24px; }
+
+/* ---- User info card ---- */
+
+.profile-user {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.profile-avatar {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: 2rem;
+}
+
+.profile-identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.profile-email,
+.profile-since,
+.profile-stat dt {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
+.profile-since { margin-left: auto; }
+
+/* ---- Summary stats ---- */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.profile-stat dd {
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* ---- Transactions and categories ---- */
+
+.profile-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.profile-table-wrap { overflow-x: auto; }
+
+.profile-table-wrap:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.profile-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.profile-table th {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.profile-table td {
+    padding: 16px 8px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.profile-table tbody tr:last-child td { border-bottom: 0; }
+.profile-table tbody tr:hover { background: var(--paper); }
+
+.profile-table .profile-amount { text-align: right; }
+
+.profile-date,
+.profile-amount {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-pill {
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--paper-warm);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+}
+
+.profile-breakdown {
+    display: grid;
+    gap: 16px;
+    list-style: none;
+    font-size: 0.9rem;
+}
+
+.profile-breakdown-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    margin-bottom: 8px;
+}
+
+.profile-breakdown-value {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--paper-warm);
+    overflow: hidden;
+}
+
+.profile-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 900px) {
+    .profile-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .profile {
+        padding: 24px 1rem;
+        gap: 16px;
+    }
+
+    .profile-user {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .profile-since { margin-left: 0; }
+
+    .profile-stats {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .profile-columns { gap: 16px; }
+}
